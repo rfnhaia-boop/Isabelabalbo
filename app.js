@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initScrollHeader();
     initMobileMenu();
     initScrollAnimations();
+    initParallax();
     initAccordion();
     initContactForm();
     initBackToTop();
@@ -101,30 +102,28 @@ function initMobileMenu() {
  * Uses IntersectionObserver to trigger premium slide/fade animations on scroll.
  */
 function initScrollAnimations() {
-    // Add animate class dynamically if not already present
-    const animatedElements = document.querySelectorAll('.animate-item, .accordion-item, .diff-item-card');
+    const animatedElements = document.querySelectorAll('.animate-item, .accordion-item, .diff-item-card, .section-header');
     
-    // Add initial styles to CSS dynamically or set them inline
     animatedElements.forEach((el, index) => {
         el.style.opacity = '0';
-        el.style.transform = 'translateY(30px)';
-        el.style.transition = 'opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
-        // Stagger transitions slightly
-        el.style.transitionDelay = `${(index % 3) * 0.1}s`;
+        el.style.transform = 'translateY(40px) scale(0.95)';
+        // Spring easing for Framer Motion feel
+        el.style.transition = 'opacity 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275), transform 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+        el.style.transitionDelay = `${(index % 4) * 0.15}s`;
     });
     
     const observerOptions = {
         root: null,
-        rootMargin: '0px',
-        threshold: 0.15
+        rootMargin: '0px 0px -50px 0px',
+        threshold: 0.1
     };
     
     const animationObserver = new IntersectionObserver((entries, observer) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.style.opacity = '1';
-                entry.target.style.transform = 'translateY(0)';
-                observer.unobserve(entry.target); // Stop observing once animated
+                entry.target.style.transform = 'translateY(0) scale(1)';
+                observer.unobserve(entry.target);
             }
         });
     }, observerOptions);
@@ -132,6 +131,32 @@ function initScrollAnimations() {
     animatedElements.forEach(el => {
         animationObserver.observe(el);
     });
+}
+
+/**
+ * 3.5 Dynamic Parallax Effect
+ * Adds fluid movement to background orbs and hero elements on scroll
+ */
+function initParallax() {
+    const wrapper = document.querySelector('.hero-image-wrapper');
+    const orbs = document.querySelectorAll('.bg-orb');
+    const isMobile = window.innerWidth <= 768;
+    
+    window.addEventListener('scroll', () => {
+        const scrolled = window.scrollY;
+        
+        if (wrapper) {
+            // Subtle scale and parallax for the video container
+            const speed = isMobile ? 0.05 : 0.1;
+            wrapper.style.transform = `translateY(${scrolled * speed}px) scale(${1 - scrolled * 0.0001})`;
+        }
+        
+        orbs.forEach((orb, index) => {
+            // Different speed for each orb to create depth
+            const orbSpeed = 0.15 + (index * 0.1);
+            orb.style.transform = `translateY(${scrolled * orbSpeed}px)`;
+        });
+    }, { passive: true });
 }
 
 /**
